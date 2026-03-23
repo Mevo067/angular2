@@ -1,0 +1,64 @@
+<form [formGroup]="form" (ngSubmit)="submit()" class="parameter-editor-form">
+  <div formArrayName="items" class="parameters-list">
+    <div *ngFor="let group of items.controls; let i = index" [formGroupName]="i" class="param-row">
+      <div class="param-checkbox-wrapper">
+        <input type="checkbox" formControlName="enabled" (change)="onToggle(i, definitions[i])" id="param-{{i}}" />
+      </div>
+      <label class="param-label" for="param-{{i}}">
+        {{ definitions[i]?.label }}
+        <span class="type-badge">{{ definitions[i]?.valueType }}</span>
+      </label>
+
+      <ng-container *ngIf="hasOptions(definitions[i]?.code || ''); else noOptions">
+        <!-- Afficher un select si le paramètre a des options (STRING ou ENUM) -->
+        <ng-container [ngSwitch]="definitions[i]?.valueType">
+          <!-- Pour STRING avec options : utiliser valueString comme contrôle -->
+          <select *ngSwitchCase="'STRING'" 
+                  formControlName="valueString" 
+                  class="param-select"
+                  [disabled]="!group.get('enabled')?.value">
+            <option [ngValue]="null">-- Sélectionner --</option>
+            <option *ngFor="let opt of optionsByCode.get(definitions[i]?.code || '') || []" [value]="opt.code">
+              {{ opt.label }}
+            </option>
+          </select>
+          <!-- Pour ENUM : utiliser enumOptionCode comme contrôle -->
+          <select *ngSwitchCase="'ENUM'" 
+                  formControlName="enumOptionCode" 
+                  class="param-select"
+                  [disabled]="!group.get('enabled')?.value">
+            <option [ngValue]="null">-- Sélectionner --</option>
+            <option *ngFor="let opt of optionsByCode.get(definitions[i]?.code || '') || []" [value]="opt.code">
+              {{ opt.label }}
+            </option>
+          </select>
+        </ng-container>
+      </ng-container>
+      
+      <ng-template #noOptions>
+        <!-- Afficher un input texte ou nombre si pas d'options -->
+        <ng-container [ngSwitch]="definitions[i]?.valueType">
+          <input *ngSwitchCase="'STRING'" 
+                 formControlName="valueString" 
+                 type="text" 
+                 placeholder="Valeur texte"
+                 class="param-input"
+                 [disabled]="!group.get('enabled')?.value" />
+          <input *ngSwitchCase="'NUMBER'" 
+                 formControlName="valueNumber" 
+                 type="number" 
+                 step="any" 
+                 placeholder="Valeur numérique"
+                 class="param-input"
+                 [disabled]="!group.get('enabled')?.value" />
+        </ng-container>
+      </ng-template>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button type="submit" class="save-button">Enregistrer</button>
+  </div>
+</form>
+
+

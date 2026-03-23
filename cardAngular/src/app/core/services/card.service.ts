@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
+import { HttpHeaders } from '@angular/common/http';
 import { BaseApiService } from './base-api.service';
 import {
   Card,
@@ -68,6 +69,21 @@ export class CardService extends BaseApiService {
   }
 
   /**
+   * Retire un effet d'une carte
+   */
+  removeEffectFromCard(cardId: number, effectId: number): Observable<Card> {
+    return this.delete<Card>(`${this.endpoint}/${cardId}/effects/${effectId}`);
+  }
+
+  /**
+   * Remplace tous les effets d'une carte
+   */
+  replaceCardEffects(cardId: number, effectIds: number[]): Observable<Card> {
+    console.log(`🔄 Remplacement des effets pour la carte ${cardId}:`, effectIds);
+    return this.put<Card>(`${this.endpoint}/${cardId}/replaceEffects`, effectIds);
+  }
+
+  /**
    * Recherche des cartes par nom
    */
   searchCardsByName(name: string): Observable<Card[]> {
@@ -95,12 +111,10 @@ export class CardService extends BaseApiService {
     const formData = new FormData();
     formData.append('file', file);
 
-    return this.http.post<any>(`${this.baseUrl}${this.endpoint}/${cardId}/upload-image`, formData, {
-      headers: {
-        // Ne pas définir Content-Type, laisser le navigateur le faire automatiquement
-        // pour gérer correctement les FormData avec les fichiers
-      }
-    }).pipe(
+    // Ne pas passer d'objet headers du tout - HttpClient définira automatiquement
+    // le Content-Type avec la boundary appropriée pour multipart/form-data
+    // C'est la seule façon de garantir que le Content-Type est correctement défini
+    return this.http.post<any>(`${this.baseUrl}${this.endpoint}/${cardId}/upload-image`, formData).pipe(
       map(response => {
         // Corriger l'URL de l'image dans la réponse si elle existe
         if (response && response.imageUrl) {
@@ -143,16 +157,13 @@ export class CardService extends BaseApiService {
     }
 
     // Correction 3: Si l'URL est relative (commence par /api/), la convertir en URL absolue
+    // baseUrl contient déjà /api, donc on retire /api/ du début pour éviter la duplication
     if (fixedUrl.startsWith('/api/')) {
-      fixedUrl = fixedUrl.replace('/api/', `${this.baseUrl}/api/`);
+      // Retirer /api/ du début de l'URL et concaténer avec baseUrl
+      fixedUrl = `${this.baseUrl}${fixedUrl.substring(4)}`; // substring(4) retire '/api'
     }
 
-    // Correction 4: Corriger l'endpoint des images si nécessaire
-    // Remplacer /api/files/images/ par /api/files/ si c'est le cas
-    if (fixedUrl.includes('/api/files/images/')) {
-      fixedUrl = fixedUrl.replace('/api/files/images/', '/api/files/');
-    }
-
+    console.log('🖼️ URL image corrigée:', imageUrl, '→', fixedUrl);
     return fixedUrl;
   }
 
@@ -181,13 +192,31 @@ export class CardService extends BaseApiService {
 
     // Ajouter tous les champs de la carte
     formData.append('name', request.name);
-    formData.append('monsterType', request.monsterType);
+    formData.append('cardType', request.cardType);
     formData.append('elementType', request.elementType);
-    formData.append('attackPoints', request.attackPoints.toString());
-    formData.append('defensePoints', request.defensePoints.toString());
     formData.append('tags', JSON.stringify(request.tags));
     formData.append('image', request.image);
     formData.append('imageName', request.imageName);
+    
+    // Ajouter monsterType, attackPoints et defensePoints seulement s'ils sont définis (cartes Monstre)
+    if (request.monsterType !== undefined) {
+      formData.append('monsterType', request.monsterType);
+    }
+    if (request.attackPoints !== undefined) {
+      formData.append('attackPoints', request.attackPoints.toString());
+    }
+    if (request.defensePoints !== undefined) {
+      formData.append('defensePoints', request.defensePoints.toString());
+    }
+    if (request.hitPoints !== undefined && request.hitPoints != null) {
+      formData.append('hitPoints', request.hitPoints.toString());
+    }
+    if (request.level !== undefined && request.level != null) {
+      formData.append('level', request.level.toString());
+    }
+    if (request.manaValue !== undefined && request.manaValue != null) {
+      formData.append('manaValue', request.manaValue.toString());
+    }
 
     // Ajouter les effets si présents
     if (request.effects && request.effects.length > 0) {

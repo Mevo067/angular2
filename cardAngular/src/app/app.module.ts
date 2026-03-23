@@ -8,6 +8,8 @@ import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { CardListComponent } from './features/cards/components/card-list/card-list.component';
 import { CardEditDialogComponent } from './features/cards/components/card-edit-dialog/card-edit-dialog.component';
+import { CardRelationsDialogComponent } from './features/cards/components/card-relations-dialog/card-relations-dialog.component';
+import { CardDetailDialogComponent } from './features/cards/components/card-detail-dialog/card-detail-dialog.component';
 import { ActionListComponent } from './features/actions/components/action-list/action-list.component';
 import { ActionEditDialogComponent } from './features/actions/components/action-edit-dialog/action-edit-dialog.component';
 import { ConditionListComponent } from './features/conditions/components/condition-list/condition-list.component';
@@ -18,6 +20,8 @@ import { EffectDetailsDialogComponent } from './features/effects/components/effe
 import { EffectRelationsDialogComponent } from './features/effects/components/effect-relations-dialog/effect-relations-dialog.component';
 import { ConditionRelationsDialogComponent } from './features/conditions/components/condition-relations-dialog/condition-relations-dialog.component';
 import { NavigationComponent } from './shared/components/navigation/navigation.component';
+import { ParameterDefinitionListComponent } from './features/parameters/components/parameter-definition-list/parameter-definition-list.component';
+import { ParameterDefinitionEditDialogComponent } from './features/parameters/components/parameter-definition-edit-dialog/parameter-definition-edit-dialog.component';
 
 // Angular Material Modules
 import { MatCardModule } from '@angular/material/card';
@@ -44,12 +48,19 @@ import { ReactiveFormsModule } from '@angular/forms';
 
 // Shared Components
 import { DataTableComponent } from './shared/components/data-table/data-table.component';
+import { ParameterEditorComponent } from './shared/components/parameter-editor/parameter-editor.component';
+import { ParameterDisplayComponent } from './shared/components/parameter-display/parameter-display.component';
+import { ActionParametersPageComponent } from './features/actions/components/action-parameters-page/action-parameters-page.component';
+import { ConditionParametersPageComponent } from './features/conditions/components/condition-parameters-page/condition-parameters-page.component';
+import { EffectParametersPageComponent } from './features/effects/components/effect-parameters-page/effect-parameters-page.component';
 
 @NgModule({
   declarations: [
     AppComponent,
     CardListComponent,
     CardEditDialogComponent,
+    CardRelationsDialogComponent,
+    CardDetailDialogComponent,
     ActionListComponent,
     ActionEditDialogComponent,
     ConditionListComponent,
@@ -60,7 +71,8 @@ import { DataTableComponent } from './shared/components/data-table/data-table.co
     EffectRelationsDialogComponent,
     ConditionRelationsDialogComponent,
     NavigationComponent,
-    DataTableComponent
+    DataTableComponent,
+    ParameterDefinitionEditDialogComponent
   ],
   imports: [
     BrowserModule,
@@ -89,7 +101,14 @@ import { DataTableComponent } from './shared/components/data-table/data-table.co
     MatSelectModule,
     MatSnackBarModule,
     ReactiveFormsModule,
-    RouterModule
+    RouterModule,
+    // standalone components imported here
+    ParameterEditorComponent,
+    ParameterDisplayComponent,
+    ActionParametersPageComponent,
+    ConditionParametersPageComponent,
+    EffectParametersPageComponent,
+    ParameterDefinitionListComponent
   ],
   providers: [],
   bootstrap: [AppComponent]
